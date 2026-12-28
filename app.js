@@ -1,0 +1,114 @@
+import { $, fileInput, save, note } from "./ui.js";
+import { address, format, csv, entry, lookup, parse } from "./core.js";
+let rows = [],
+  revision = 0;
+const short = (v) => v.slice(0, 8) + "…" + v.slice(-6);
+function render() {
+  const from = $("start").value,
+    to = $("end").value,
+    type = $("kind").value,
+    query = $("search").value.toLowerCase();
+  let shown = rows.filter(
+    (r) =>
+      (!from || r.date.slice(0, 10) >= from) &&
+      (!to || r.date.slice(0, 10) <= to) &&
+      (type === "All" || r.kind === type) &&
+      r.other.includes(query),
+  );
+  $("rows").replaceChildren();
+  $("totals").replaceChildren();
+  const sum = (k) =>
+    shown.reduce((n, r) => (r.kind === k ? n + r.value : n), 0n);
+  const received = sum("Received"),
+    sent = sum("Sent");
+  for (let [label, value] of [
+    ["Received", received],
+    ["Sent", sent],
+    ["Net USDC", received - sent],
+  ]) {
+    const card = document.createElement("div");
+    card.innerHTML =
+      "<small>" +
+      label +
+      "</small><div class='big'>" +
+      format(value) +
+      "</div>";
+    $("totals").append(card);
+  }
+  for (const r of shown.slice(0, 500)) {
+    const tr = $("rows").insertRow();
+    for (const v of [
+      r.date.slice(0, 19).replace("T", " "),
+      r.kind,
+      r.other,
+      format(r.value),
+      r.hash,
+    ]) {
+      const td = tr.insertCell();
+      td.textContent = v.startsWith("0x") ? short(v) : v;
+      td.title = v;
+    }
+  }
+  $("info").textContent =
+    shown.length +
+    " matching transfers · " +
+    rows.length +
+    " loaded. First 500 displayed. CSV includes all matches. Amounts are unsigned. Self transfers are excluded from net.";
+  $("save").disabled = !shown.length;
+  $("save").onclick = () => save(csv(shown), "base-usdc.csv");
+}
+function show(data, label) {
+  rows = data.sort((a, b) => b.date.localeCompare(a.date));
+  $("source").textContent = label;
+  render();
+}
+function reset() {
+  revision++;
+  note("");
+  show([], "Waiting for data");
+}
+$("address").oninput = reset;
+$("open").onclick = () => $("file").click();
+fileInput(async (file) => {
+  reset();
+  const id = revision,
+    w = address($("address").value.trim());
+  const text = await file.text();
+  if (id === revision) show(parse(text, w), "Imported · " + short(w));
+});
+$("fetch").onclick = async () => {
+  reset();
+  const id = revision;
+  try {
+    const w = address($("address").value.trim());
+    note("Fetching transfers…");
+    const data = await lookup(w);
+    if (id === revision) {
+      note("");
+      show(data, "Blockscout · " + short(w));
+    }
+  } catch (e) {
+    if (id === revision)
+      note(
+        e.message.startsWith("Enter")
+          ? e.message
+          : "Lookup unavailable or incomplete. Import a BaseScan ERC-20 CSV instead.",
+      );
+  }
+};
+for (const id of ["start", "end", "kind", "search"]) $(id).oninput = render;
+const a = "0x" + "a".repeat(40),
+  b = "0x" + "b".repeat(40);
+show(
+  [120000000n, 25000000n, 9460247n].map((v, i) =>
+    entry(
+      a,
+      i === 1 ? a : b,
+      i === 1 ? b : a,
+      "0x" + String(i + 1).repeat(64),
+      new Date(Date.UTC(2026, 2, i + 1)),
+      v,
+    ),
+  ),
+  "Example ledger · Fictional data",
+);

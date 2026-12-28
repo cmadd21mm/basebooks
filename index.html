@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src https://base.blockscout.com; base-uri 'none'; form-action 'none'"
+    />
+    <title>BaseBooks · Base transfer ledger</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 5H21V19H3ZM3 10H21M10 10V19"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            /></svg
+          >BaseBooks</b
+        ><small>Base transfer ledger</small>
+      </header>
+      <h1>Follow the USDC.</h1>
+      <section>
+        <div class="row">
+          <label class="wallet"
+            >Public wallet address<input
+              id="address"
+              class="mono"
+              placeholder="0x…"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <button id="fetch">Look up address</button
+          ><button class="soft" id="open">Import CSV</button
+          ><input id="file" hidden type="file" accept=".csv" />
+        </div>
+        <small
+          >Native USDC only · Live lookup sends the address to Base Blockscout,
+          up to 20 pages. For offline use, enter your address and drop a
+          BaseScan ERC-20 export.</small
+        >
+      </section>
+      <section>
+        <div class="row">
+          <h2 id="source">Example ledger</h2>
+          <button id="save">Export CSV</button>
+        </div>
+        <div class="row" id="totals"></div>
+        <div class="row">
+          <label>From (UTC)<input id="start" type="date" /></label
+          ><label>Through (UTC)<input type="date" id="end" /></label
+          ><label
+            >Direction<select id="kind">
+              <option>All</option>
+              <option>Received</option>
+              <option>Sent</option>
+              <option>Self</option>
+            </select></label
+          ><label
+            >Counterparty<input
+              id="search"
+              type="search"
+              placeholder="Filter by address"
+          /></label>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>UTC</th>
+                <th>Direction</th>
+                <th>Counterparty</th>
+                <th>Amount · USDC</th>
+                <th>Transaction</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <small id="info"></small>
+      </section>
+
+      <p id="notice" role="status"></p>
+      <footer>
+        Live lookups share the entered address with Base Blockscout.
+        <a
+          href="https://github.com/cmadd21mm/basebooks"
+          target="_blank"
+          rel="noreferrer"
+          >Source on GitHub ↗</a
+        >
+      </footer>
+    </main>
+    <script type="module">
+      /* SCRIPT */
+    </script>
+  </body>
+</html>
