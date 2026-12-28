@@ -1,10 +1,16 @@
 # BaseBooks
 
-Reconcile native USDC transfers on Base and export exact amounts to CSV.
+**Reconcile USDC transfers on Base.** Import a BaseScan export, filter by direction or date and save a clean CSV with exact six-decimal amounts.
 
-[**Download BaseBooks.html**](https://github.com/cmadd21mm/basebooks/releases/latest/download/BaseBooks.html) · Open the file in a current desktop browser. No installation or sign-in required.
+[**Try BaseBooks in your browser →**](https://cmadd21mm.github.io/basebooks/) · [All tools](https://cmadd21mm.github.io/)
 
-![BaseBooks example](preview.png)
+[Download the standalone HTML](https://github.com/cmadd21mm/basebooks/releases/latest/download/BaseBooks.html) for offline use.
+
+![BaseBooks walkthrough with sample data](demo.gif)
+
+**Try this** — Filter the fictional ledger to Sent. Import your own ERC-20 CSV for an offline review. Only the optional live lookup sends your address to Blockscout.
+
+[View a still screenshot](preview.png)
 
 ## Reconcile a wallet
 
@@ -33,6 +39,12 @@ npm run build
 ```
 
 Open `dist/BaseBooks.html`. The root `index.html` is the build template. All runtime code and styles are included in the generated file.
+
+## Related tools
+
+[AntScope](https://github.com/cmadd21mm/antscope) · [Redact](https://github.com/cmadd21mm/redact)
+
+If BaseBooks helped you, consider starring this repository so others can find it.
 
 ## Contributing
 
