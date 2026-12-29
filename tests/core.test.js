@@ -62,3 +62,30 @@ test("does not silently roll a bad date into March", () => {
     "2026-02-28T10:45:00.000Z",
   );
 });
+
+import { suspects, net, csv } from "../core.js";
+test("overlap with separate legitimate log and mixed index formats", () => {
+  const rows = parse(
+    readFileSync(new URL("../overlap.csv", import.meta.url), "utf8"),
+    a,
+  );
+  assert.deepEqual([...suspects(rows).keys()], [2]);
+  assert.equal(format(net(rows)), "20.500000");
+  assert.equal(format(net(rows.filter((_, i) => i !== 2))), "8.000000");
+  assert.ok(csv(rows).includes("log_index"));
+});
+test("ambiguous repeated credit is kept until reviewed", () => {
+  const rows = parse(example.trim() + "\n" + example.split("\n")[1], a);
+  assert.equal(format(net(rows)), "22.750000");
+  assert.equal(suspects(rows).get(2).peer, 0);
+  rows[2].logIndex = "0";
+  assert.equal(suspects(rows).get(0).peer, 2);
+  assert.throws(() =>
+    parse(
+      example
+        .replace("ContractAddress", "LogIndex,ContractAddress")
+        .replaceAll(/,0x833/g, ",bad,0x833"),
+      a,
+    ),
+  );
+});

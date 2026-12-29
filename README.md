@@ -20,7 +20,11 @@ Filter by transaction hash, counterparty, UTC date or direction. Totals and the 
 
 Enter a public Base wallet address. Use **Import CSV** with a BaseScan ERC-20 transfer export, or **Look up address** to query [Base Blockscout](https://base.blockscout.com/). CSV files stay on the device. Live requests disclose the address to the explorer and can be blocked by browser policy, rate limits or an explorer challenge. A failed or incomplete lookup clears the ledger.
 
-Only [native Base USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses) at `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` counts. Six decimal places are preserved with integer arithmetic. Confirm that your source is for Base. CSV imports expect one row per transfer and retain duplicates. Live lookup deduplicates transaction hash plus log index and stops with an error after 20 pages if more remain.
+Only [native Base USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses) at `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` counts. Six decimal places are preserved with integer arithmetic. Confirm that your source is for Base. CSV imports keep every row pending review. A repeated transaction hash and log index (decimal or hex) flags the later event. Where an index is missing, identical time, hash, direction, counterparty and amount trigger a possible duplicate. These checks cannot identify every overlap. Different known log indices remain separate.
+
+Try [overlap.csv](overlap.csv) with the example wallet. Raw net is 20.500000. Exclude the second credit at log 2 to confirm 8.000000. Both 2.25 debits count because they have distinct log indices. The review covers the entire import before filters. Resolve each flag to unlock export. You can revisit decisions until the next import. Expand a hash to copy it.
+
+Live lookup deduplicates transaction hash plus log index and stops with an error after 20 pages if more remain.
 
 This is a transfer ledger. It excludes gas, bridged USDbC, swaps' other assets, cost basis and tax classification. Check indexed transfers against receipts for important records. No wallet connection, signature or private key is needed.
 

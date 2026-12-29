@@ -16,7 +16,11 @@ export function format(n) {
   const digits = (n < 0n ? -n : n).toString().padStart(7, "0");
   return (n < 0n ? "-" : "") + digits.slice(0, -6) + "." + digits.slice(-6);
 }
-export function entry(wallet, from, to, hash, date, value) {
+export function entry(wallet, from, to, hash, date, value, log = "") {
+  log = String(log).trim();
+  if (log && !/^(?:[0-9]+|0x[0-9a-f]+)$/i.test(log))
+    throw Error("Invalid log index");
+  const logIndex = log ? BigInt(log).toString() : "";
   from = address(from);
   to = address(to);
   if (!/^0x[\da-f]{64}$/i.test(hash) || !Number.isFinite(+date) || value < 0n)
@@ -32,6 +36,7 @@ export function entry(wallet, from, to, hash, date, value) {
     other: from === wallet ? to : from,
     value,
     hash,
+    logIndex,
   };
 }
 function timestamp(row) {
@@ -85,14 +90,15 @@ export function parse(csv, wallet) {
         r.transactionhash || r.txhash || r.hash,
         timestamp(r),
         units(r.tokenvalue ?? r.quantity ?? r.value),
+        r.logindex || r.eventindex,
       ),
     );
 }
 export function csv(rows) {
   return [
-    "utc,direction,counterparty,amount_usdc,transaction_hash",
+    "utc,direction,counterparty,amount_usdc,transaction_hash,log_index",
     ...rows.map((r) =>
-      [r.date, r.kind, r.other, format(r.value), r.hash].join(","),
+      [r.date, r.kind, r.other, format(r.value), r.hash, r.logIndex].join(","),
     ),
   ].join("\r\n");
 }
@@ -129,6 +135,7 @@ export async function lookup(wallet, request = fetch) {
             t.transaction_hash,
             new Date(t.timestamp),
             BigInt(t.total.value),
+            t.log_index,
           ),
         );
       seen.add(id);
@@ -137,4 +144,39 @@ export async function lookup(wallet, request = fetch) {
     if (!cursor) return result;
   }
   throw Error("Page limit reached");
+}
+
+export function suspects(rows) {
+  const logs = new Map(),
+    fingerprints = new Map(),
+    flags = new Map();
+  for (const [i, r] of rows.entries()) {
+    const hash = r.hash.toLowerCase();
+    if (r.logIndex !== "") {
+      const key = hash + "/" + r.logIndex;
+      if (logs.has(key))
+        flags.set(i, { peer: logs.get(key), reason: "Repeated log index" });
+      else logs.set(key, i);
+    }
+    const key = [hash, r.date, r.kind, r.other, r.value].join("/");
+    if (!fingerprints.has(key)) fingerprints.set(key, []);
+    fingerprints.get(key).push(i);
+  }
+  for (const group of fingerprints.values()) {
+    const anchor = group.find((i) => rows[i].logIndex !== "") ?? group[0];
+    for (const i of group)
+      if (i !== anchor && rows[i].logIndex === "")
+        flags.set(i, {
+          peer: anchor,
+          reason: "Same transfer details without log index",
+        });
+  }
+  return flags;
+}
+export function net(rows) {
+  return rows.reduce(
+    (n, r) =>
+      r.kind === "Self" ? n : n + (r.kind === "Sent" ? -r.value : r.value),
+    0n,
+  );
 }

@@ -347,3 +347,29 @@ tr[data-flow="Received"] td:nth-child(2) {
     grid-column: 1/-1;
   }
 }
+
+#review {
+  background: #fff5da;
+  color: #472e04;
+  border-left: 4px solid #bb7e14;
+  padding: 15px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+#review button {
+  margin: 4px 0;
+}
+#pair,
+td details div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+td details div {
+  width: 210px;
+  user-select: all;
+}
+td summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
