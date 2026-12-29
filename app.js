@@ -1,5 +1,6 @@
 import { $, fileInput, save, note } from "./ui.js";
-import { address, format, csv, entry, lookup, parse } from "./core.js";
+import { address, format, csv, lookup, parse } from "./core.js";
+import sample from "./example.csv";
 let rows = [],
   revision = 0;
 const short = (v) => v.slice(0, 8) + "…" + v.slice(-6);
@@ -8,12 +9,20 @@ function render() {
     to = $("end").value,
     type = $("kind").value,
     query = $("search").value.toLowerCase();
+  $("end").min = from;
+  if (from && to && from > to) {
+    $("rows").replaceChildren();
+    $("totals").replaceChildren();
+    $("save").disabled = true;
+    $("info").textContent = "The end date must be on or after the start date.";
+    return;
+  }
   let shown = rows.filter(
     (r) =>
       (!from || r.date.slice(0, 10) >= from) &&
       (!to || r.date.slice(0, 10) <= to) &&
       (type === "All" || r.kind === type) &&
-      r.other.includes(query),
+      (r.other.includes(query) || r.hash.toLowerCase().includes(query)),
   );
   $("rows").replaceChildren();
   $("totals").replaceChildren();
@@ -71,6 +80,7 @@ $("address").oninput = reset;
 $("open").onclick = () => $("file").click();
 fileInput(async (file) => {
   reset();
+  if (file.size > 25 * 1024 ** 2) throw Error("Choose a file under 25 MB.");
   const id = revision,
     w = address($("address").value.trim());
   const text = await file.text();
@@ -97,18 +107,6 @@ $("fetch").onclick = async () => {
   }
 };
 for (const id of ["start", "end", "kind", "search"]) $(id).oninput = render;
-const a = "0x" + "a".repeat(40),
-  b = "0x" + "b".repeat(40);
-show(
-  [120000000n, 25000000n, 9460247n].map((v, i) =>
-    entry(
-      a,
-      i === 1 ? a : b,
-      i === 1 ? b : a,
-      "0x" + String(i + 1).repeat(64),
-      new Date(Date.UTC(2026, 2, i + 1)),
-      v,
-    ),
-  ),
-  "Example ledger · Fictional data",
-);
+const exampleWallet = "0x" + "a".repeat(40);
+$("sample").onclick = () => save(sample, "example.csv");
+show(parse(sample, exampleWallet), "Example ledger · Fictional data");

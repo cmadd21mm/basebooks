@@ -26,9 +26,9 @@
               fill="none"
             /></svg
           >BaseBooks</b
-        ><small>Base transfer ledger</small>
+        ><small>UTC · Native USDC</small>
       </header>
-      <h1>Follow the USDC.</h1>
+      <h1>USDC transfers on Base</h1>
       <section>
         <div class="row">
           <label class="wallet"
@@ -39,8 +39,8 @@
               autocomplete="off"
               spellcheck="false"
           /></label>
-          <button id="fetch">Look up address</button
-          ><button class="soft" id="open">Import CSV</button
+          <button id="open">Import CSV</button
+          ><button class="soft" id="fetch">Look up address</button
           ><input id="file" hidden type="file" accept=".csv" />
         </div>
         <small
@@ -52,7 +52,10 @@
       <section>
         <div class="row">
           <h2 id="source">Example ledger</h2>
-          <button id="save">Export CSV</button>
+          <div class="row">
+            <button id="sample" class="soft">Example CSV</button
+            ><button id="save">Export CSV</button>
+          </div>
         </div>
         <div class="row" id="totals"></div>
         <div class="row">
@@ -66,13 +69,21 @@
               <option>Self</option>
             </select></label
           ><label
-            >Counterparty<input
+            >Counterparty or transaction<input
               id="search"
               type="search"
-              placeholder="Filter by address"
+              placeholder="Address or hash"
           /></label>
         </div>
-        <div class="scroll">
+        <small class="scroll-hint"
+          >Scroll across for amounts and transaction hashes.</small
+        >
+        <div
+          class="scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Transfer ledger"
+        >
           <table>
             <thead>
               <tr>

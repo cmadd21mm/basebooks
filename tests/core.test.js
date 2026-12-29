@@ -40,3 +40,25 @@ test("paginates and removes repeated log events", async () => {
   assert.equal(rows.length, 1);
   assert.equal(rows[0].kind, "Self");
 });
+
+import { readFileSync } from "node:fs";
+const example = readFileSync(
+  new URL("../example.csv", import.meta.url),
+  "utf8",
+);
+test("the example reconciles to 10.250000 USDC", () => {
+  const [credit, debit] = parse(example, a);
+  assert.equal(credit.kind, "Received");
+  assert.equal(debit.kind, "Sent");
+  assert.equal(format(credit.value - debit.value), "10.250000");
+});
+test("does not silently roll a bad date into March", () => {
+  const csv = example
+    .replace("UnixTimestamp", "DateTime (UTC)")
+    .replaceAll(/17800000\d\d/g, "2026-02-30 10:45:00");
+  assert.throws(() => parse(csv, a), /Invalid UTC/);
+  assert.equal(
+    parse(csv.replaceAll("02-30", "02-28"), a)[0].date,
+    "2026-02-28T10:45:00.000Z",
+  );
+});

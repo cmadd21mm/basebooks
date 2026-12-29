@@ -8,16 +8,10 @@ const result = await build({
   minify: true,
   format: "esm",
   target: "es2024",
-  loader: { ".txt": "text" },
+  loader: { ".csv": "text" },
   legalComments: "inline",
 });
-const notices = [
-  "papaparse",
-  "esbuild",
-  "pdfjs-dist",
-  "gpt-tokenizer",
-  "ignore",
-]
+const notices = Object.keys(JSON.parse(read("package.json")).dependencies ?? {})
   .map((n) => {
     const p = "node_modules/" + n + "/";
     const license = ["LICENSE", "LICENSE.md", "LICENSE.txt"].find((f) =>

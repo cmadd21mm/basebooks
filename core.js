@@ -34,6 +34,24 @@ export function entry(wallet, from, to, hash, date, value) {
     hash,
   };
 }
+function timestamp(row) {
+  const seconds = row.unixtimestamp?.trim();
+  if (seconds) {
+    if (!/^\d+$/.test(seconds))
+      throw Error("Expected a Unix timestamp in seconds.");
+    return new Date(Number(seconds) * 1000);
+  }
+  const value = row.datetimeutc?.trim().replace(" ", "T").replace(/Z$/, "");
+  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?$/.test(value ?? ""))
+    throw Error("Missing or invalid UTC time.");
+  const date = new Date(value + "Z");
+  if (
+    !Number.isFinite(+date) ||
+    date.toISOString().slice(0, 19) !== value.slice(0, 19)
+  )
+    throw Error("Invalid UTC date.");
+  return date;
+}
 export function parse(csv, wallet) {
   const { data, errors, meta } = Papa.parse(csv, {
     header: true,
@@ -65,9 +83,7 @@ export function parse(csv, wallet) {
         r.from,
         r.to,
         r.transactionhash || r.txhash || r.hash,
-        r.unixtimestamp
-          ? new Date(Number(r.unixtimestamp) * 1000)
-          : new Date(r.datetimeutc?.replace(" ", "T") + "Z"),
+        timestamp(r),
         units(r.tokenvalue ?? r.quantity ?? r.value),
       ),
     );
