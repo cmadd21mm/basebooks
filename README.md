@@ -28,6 +28,12 @@ Live lookup deduplicates transaction hash plus log index and stops with an error
 
 This is a transfer ledger. It excludes gas, bridged USDbC, swaps' other assets, cost basis and tax classification. Check indexed transfers against receipts for important records. No wallet connection, signature or private key is needed.
 
+## Close a month
+
+Enter the example wallet above. Select one or several BaseScan or BaseBooks CSVs together to replace the current ledger. After resolving overlaps, scroll across to assign categories and labels. The monthly statement uses every included row regardless of table filters. Try the example with an opening balance of 100 and an expected close of 110.25. The difference should be zero. Months without entries are omitted.
+
+CSV exports reopen with the same wallet and keep annotations. Older six-column exports lack wallet and token identity, so verify their origin yourself. **Save review session** keeps all rows and decisions, including excluded transfers, in plain JSON. Reopen with the matching wallet. Save before switching files. Sessions omit filters and balance inputs. Treat both downloads as private.
+
 ## Local build
 
 With Node.js 24+ in the cloned repository, run `npm ci`, `npm test` and `npm run build`. Open `dist/BaseBooks.html`. The root `index.html` is a template.

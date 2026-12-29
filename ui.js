@@ -14,13 +14,13 @@ export function fileInput(load) {
     if (!file) return;
     note("");
     try {
-      await load(file);
+      await load(Array.from(file));
     } catch (e) {
       note(e.message);
     }
   }
   $("file").onchange = (e) => {
-    read(e.target.files[0]);
+    read(e.target.files);
     e.target.value = "";
   };
   document.ondragover = (e) => {
@@ -31,6 +31,6 @@ export function fileInput(load) {
   document.ondrop = (e) => {
     e.preventDefault();
     document.body.classList.remove("drop");
-    read(e.dataTransfer.files[0]);
+    read(e.dataTransfer.files);
   };
 }

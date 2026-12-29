@@ -1,5 +1,17 @@
 import { $, fileInput, save, note } from "./ui.js";
-import { address, format, csv, lookup, parse, suspects, net } from "./core.js";
+import {
+  address,
+  format,
+  csv,
+  lookup,
+  parse,
+  restore,
+  monthly,
+  units,
+  categories,
+  suspects,
+  net,
+} from "./core.js";
 import sample from "./example.csv";
 let rows = [],
   revision = 0;
@@ -23,9 +35,60 @@ $("forward").onclick = () => {
   cursor = (cursor + 1) % flags.length;
   render();
 };
+const wallet = () => $("address").value.trim().toLowerCase() || exampleWallet;
+function statement(included, pending) {
+  const el = $("statement");
+  if (pending) {
+    el.textContent = "Finish duplicate review first.";
+    return;
+  }
+  try {
+    const raw = $("opening").value.trim(),
+      close = $("closing").value.trim();
+    const periods = monthly(included, raw ? units(raw) : null);
+    const lines = periods.map(
+      (r) =>
+        r.month +
+        "   +" +
+        format(r.received) +
+        "   −" +
+        format(r.sent) +
+        (r.end === null ? "" : "   Close " + format(r.end)),
+    );
+    if (close)
+      lines.push(
+        raw
+          ? "Calculated minus expected · " +
+              format((periods.at(-1)?.end ?? units(raw)) - units(close))
+          : "Enter an opening balance to reconcile.",
+      );
+    el.textContent = lines.join("\n");
+  } catch (e) {
+    el.textContent = e.message;
+  }
+}
 function render() {
   const pending = flags.length - decisions.size;
   const included = rows.filter((_, i) => decisions.get(i) !== "Excluded");
+  statement(included, pending);
+  $("opening").oninput = $("closing").oninput = () =>
+    statement(included, pending);
+  $("session").disabled = !rows.length;
+  $("session").onclick = () => {
+    try {
+      save(
+        JSON.stringify({
+          format: "basebooks-1",
+          wallet: wallet(),
+          csv: csv(rows, wallet()),
+          decisions: [...decisions],
+        }),
+        "basebooks-review.json",
+      );
+    } catch (e) {
+      note(e.message);
+    }
+  };
   $("review").hidden = !flags.length;
   if (flags.length) {
     const [i, { peer, reason }] = flags[cursor];
@@ -136,6 +199,18 @@ function render() {
         td.replaceChildren(details);
       }
     }
+    const choice = document.createElement("select"),
+      label = document.createElement("input");
+    choice.setAttribute("aria-label", "Transfer category");
+    choice.replaceChildren(...categories.map((v) => new Option(v, v)));
+    choice.value = r.category || categories[0];
+    choice.onchange = () => (r.category = choice.value);
+    label.value = r.label || "";
+    label.placeholder = "Label";
+    label.maxLength = 80;
+    label.setAttribute("aria-label", "Transfer label");
+    label.oninput = () => (r.label = label.value);
+    tr.insertCell().append(choice, label);
   }
   $("info").textContent =
     shown.length +
@@ -143,7 +218,13 @@ function render() {
     rows.length +
     " loaded. First 500 displayed. CSV includes all matches. Amounts are unsigned. Self transfers are excluded from net.";
   $("save").disabled = !shown.length || pending > 0;
-  $("save").onclick = () => save(csv(shown), "base-usdc.csv");
+  $("save").onclick = () => {
+    try {
+      save(csv(shown, wallet()), "base-usdc.csv");
+    } catch (e) {
+      note(e.message);
+    }
+  };
 }
 function show(data, label) {
   decisions.clear();
@@ -155,18 +236,36 @@ function show(data, label) {
 }
 function reset() {
   revision++;
+  $("opening").value = $("closing").value = "";
   note("");
   show([], "Waiting for data");
 }
 $("address").oninput = reset;
 $("open").onclick = () => $("file").click();
-fileInput(async (file) => {
-  reset();
-  if (file.size > 25 * 1024 ** 2) throw Error("Choose a file under 25 MB.");
-  const id = revision,
+fileInput(async (files) => {
+  if (!files.length) return;
+  const id = ++revision,
     w = address($("address").value.trim());
-  const text = await file.text();
-  if (id === revision) show(parse(text, w), "Imported · " + short(w));
+  if (files.reduce((n, f) => n + f.size, 0) > 25 * 1024 ** 2)
+    throw Error("Choose up to 25 MB total.");
+  const texts = await Promise.all(files.map((f) => f.text()));
+  if (id !== revision) return;
+  const session =
+    files.length === 1 && texts[0].trim().startsWith("{")
+      ? restore(JSON.parse(texts[0]), w)
+      : null;
+  const data = session ? session.rows : texts.flatMap((t) => parse(t, w));
+  reset();
+  show(
+    data,
+    (session ? "Restored review" : "Imported " + files.length + " file(s)") +
+      " · " +
+      short(w),
+  );
+  if (session) {
+    decisions = session.decisions;
+    render();
+  }
 });
 $("fetch").onclick = async () => {
   reset();

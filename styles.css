@@ -373,3 +373,27 @@ td summary {
   cursor: pointer;
   text-decoration: underline;
 }
+
+#monthPanel {
+  padding: 15px 0;
+  border-top: 1px solid #ccc;
+  margin: 15px 0;
+}
+#monthPanel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#monthPanel label {
+  display: inline-block;
+  margin: 10px 10px 0 0;
+}
+#statement {
+  white-space: pre-wrap;
+}
+td select,
+td input {
+  display: block;
+  width: 124px;
+  padding: 4px;
+  font-size: 12px;
+}

@@ -68,6 +68,32 @@ export function parse(csv, wallet) {
         .toLowerCase()
         .replace(/[^a-z]/g, ""),
   });
+  if (errors.length || Object.keys(meta.renamedHeaders ?? {}).length)
+    throw Error("Malformed CSV. Check the headers and field counts.");
+  if (
+    ["utc", "direction", "counterparty", "amountusdc", "transactionhash"].every(
+      (k) => meta.fields.includes(k),
+    )
+  ) {
+    return data.map((r) => {
+      if (r.wallet && address(r.wallet) !== wallet)
+        throw Error("Ledger belongs to a different wallet.");
+      if (r.contractaddress && r.contractaddress.toLowerCase() !== token)
+        throw Error("Unexpected token");
+      const row = entry(
+        wallet,
+        r.direction === "Received" ? r.counterparty : wallet,
+        r.direction === "Received" ? wallet : r.counterparty,
+        r.transactionhash,
+        timestamp({ datetimeutc: r.utc }),
+        units(r.amountusdc),
+        r.logindex,
+      );
+      if (row.kind !== r.direction)
+        throw Error("Check direction and counterparty.");
+      return { ...row, category: category(r.category), label: label(r.label) };
+    });
+  }
   if (
     errors.length ||
     !meta.fields?.some((h) =>
@@ -94,13 +120,87 @@ export function parse(csv, wallet) {
       ),
     );
 }
-export function csv(rows) {
-  return [
-    "utc,direction,counterparty,amount_usdc,transaction_hash,log_index",
-    ...rows.map((r) =>
-      [r.date, r.kind, r.other, format(r.value), r.hash, r.logIndex].join(","),
-    ),
-  ].join("\r\n");
+
+export const categories = [
+  "Unassigned",
+  "Income",
+  "Expense",
+  "Internal",
+  "Refund",
+  "Other",
+];
+const category = (x) => {
+  if (!x) return categories[0];
+  if (!categories.includes(x)) throw Error("Unknown category");
+  return x;
+};
+function label(x = "") {
+  if (x.length > 80 || /[\r\n\t]|^\s*[=+@-]/.test(x))
+    throw Error(
+      "Use a plain label up to 80 characters without a formula prefix.",
+    );
+  return x;
+}
+export function csv(rows, wallet = "") {
+  return Papa.unparse([
+    [
+      "utc",
+      "direction",
+      "counterparty",
+      "amount_usdc",
+      "transaction_hash",
+      "log_index",
+      "wallet",
+      "contract_address",
+      "category",
+      "label",
+    ],
+    ...rows.map((r) => [
+      r.date,
+      r.kind,
+      r.other,
+      format(r.value),
+      r.hash,
+      r.logIndex,
+      wallet,
+      token,
+      category(r.category),
+      label(r.label),
+    ]),
+  ]);
+}
+export function monthly(rows, opening) {
+  const totals = new Map();
+  for (const row of rows) {
+    const k = row.date.slice(0, 7);
+    if (!totals.has(k)) totals.set(k, [0n, 0n]);
+    if (row.kind !== "Self")
+      totals.get(k)[row.kind === "Sent" ? 1 : 0] += row.value;
+  }
+  return [...totals]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([month, [received, sent]]) => {
+      const start = opening;
+      if (opening !== null) opening += received - sent;
+      return { month, received, sent, start, end: opening };
+    });
+}
+export function restore(data, wallet) {
+  if (
+    data?.format !== "basebooks-1" ||
+    data.wallet !== wallet ||
+    !Array.isArray(data.decisions) ||
+    typeof data.csv !== "string"
+  )
+    throw Error("Select a BaseBooks session for this wallet.");
+  const rows = parse(data.csv, wallet);
+  const flags = suspects(rows);
+  for (const [i, state] of data.decisions)
+    if (!flags.has(i) || !["Excluded", "Kept"].includes(state))
+      throw Error("Invalid decision.");
+  if (rows.some((r, i) => i && r.date > rows[i - 1].date))
+    throw Error("Session order changed.");
+  return { rows, decisions: new Map(data.decisions) };
 }
 export async function lookup(wallet, request = fetch) {
   let cursor = {},

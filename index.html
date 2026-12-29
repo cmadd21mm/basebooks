@@ -120,18 +120,25 @@
               autocomplete="off"
               spellcheck="false"
           /></label>
-          <button id="open">Import CSV</button
-          ><input hidden id="file" type="file" accept=".csv" /><button
-            id="fetch"
-          >
-            Look up address
-          </button>
+          <button id="open">Open CSVs or session</button
+          ><input
+            hidden
+            id="file"
+            type="file"
+            accept=".csv,.json"
+            multiple
+          /><button id="fetch">Look up address</button>
           <p>
             Enter your address and drop a BaseScan ERC-20 export to work
             offline.
           </p>
           <p>
             Live lookup sends the address to Base Blockscout, up to 20 pages.
+          </p>
+          <button id="session">Save review session</button>
+          <p>
+            Open several exports together to review overlaps. Sessions include
+            labels and excluded rows.
           </p>
           <button id="sample">Download example CSV ↓</button>
         </aside>
@@ -184,11 +191,24 @@
                   <th>Counterparty</th>
                   <th>Amount · USDC</th>
                   <th>Transaction</th>
+                  <th>Category and label</th>
                 </tr>
               </thead>
               <tbody id="rows"></tbody>
             </table>
           </div>
+          <details id="monthPanel">
+            <summary>Monthly statement · All included rows</summary>
+            <label
+              >Opening USDC
+              <input id="opening" inputmode="decimal" placeholder="Optional"
+            /></label>
+            <label
+              >Expected closing USDC
+              <input id="closing" inputmode="decimal" placeholder="Optional"
+            /></label>
+            <pre id="statement" role="status"></pre>
+          </details>
           <small id="info"></small>
         </section>
       </div>

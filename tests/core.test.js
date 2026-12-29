@@ -89,3 +89,42 @@ test("ambiguous repeated credit is kept until reviewed", () => {
     ),
   );
 });
+
+import { monthly, restore } from "../core.js";
+test("legacy ledger, annotated round trip and month reconciliation", () => {
+  const rows = parse(example, a);
+  rows[0].label = "Work, January";
+  rows[0].category = "Income";
+  const restored = parse(csv(rows, a), a);
+  assert.equal(restored[0].label, rows[0].label);
+  assert.equal(monthly(restored, units("100"))[0].end, units("110.25"));
+  assert.throws(() => parse(csv(rows, a), b));
+  assert.equal(
+    net(
+      parse(
+        csv(rows, a)
+          .split("\r\n")
+          .map((s) => s.split(",").slice(0, 6).join(","))
+          .join("\n"),
+        a,
+      ),
+    ),
+    net(rows),
+  );
+  rows[0].label = "=bad";
+  assert.throws(() => csv(rows, a));
+});
+test("session validates decisions and wallet", () => {
+  const rows = parse(example, a).reverse();
+  rows.push(rows[1]);
+  const session = {
+    wallet: a,
+    decisions: [[2, "Excluded"]],
+    csv: csv(rows, a),
+    format: "basebooks-1",
+  };
+  assert.equal(restore(session, a).decisions.get(2), "Excluded");
+  assert.throws(() => restore(session, b));
+  session.decisions = [[0, "Excluded"]];
+  assert.throws(() => restore(session, a));
+});
