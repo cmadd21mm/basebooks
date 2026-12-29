@@ -46,6 +46,7 @@ function render() {
   }
   for (const r of shown.slice(0, 500)) {
     const tr = $("rows").insertRow();
+    tr.dataset.flow = r.kind;
     for (const v of [
       r.date.slice(0, 19).replace("T", " "),
       r.kind,

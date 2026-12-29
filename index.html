@@ -14,93 +14,177 @@
   </head>
   <body>
     <main>
-      <header>
-        <b
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M3 5H21V19H3ZM3 10H21M10 10V19"
+      <div class="ledger">
+        <aside>
+          <h1>
+            <svg
+              width="46"
+              height="46"
+              viewBox="0 0 60 60"
+              aria-hidden="true"
               stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
               fill="none"
-            /></svg
-          >BaseBooks</b
-        ><small>UTC · Native USDC</small>
-      </header>
-      <h1>USDC transfers on Base</h1>
-      <section>
-        <div class="row">
-          <label class="wallet"
+              stroke-width="1.2"
+            >
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(0 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(15 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(30 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(45 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(60 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(75 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(90 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(105 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(120 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(135 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(150 30 30)"
+              />
+              <ellipse
+                cx="30"
+                cy="30"
+                rx="13"
+                ry="28"
+                transform="rotate(165 30 30)"
+              /></svg
+            >BaseBooks
+          </h1>
+          <p>Native USDC on Base</p>
+          <label
             >Public wallet address<input
               id="address"
-              class="mono"
               placeholder="0x…"
               autocomplete="off"
               spellcheck="false"
           /></label>
           <button id="open">Import CSV</button
-          ><button class="soft" id="fetch">Look up address</button
-          ><input id="file" hidden type="file" accept=".csv" />
-        </div>
-        <small
-          >Native USDC only · Live lookup sends the address to Base Blockscout,
-          up to 20 pages. For offline use, enter your address and drop a
-          BaseScan ERC-20 export.</small
-        >
-      </section>
-      <section>
-        <div class="row">
-          <h2 id="source">Example ledger</h2>
+          ><input hidden id="file" type="file" accept=".csv" /><button
+            id="fetch"
+          >
+            Look up address
+          </button>
+          <p>
+            Enter your address and drop a BaseScan ERC-20 export to work
+            offline.
+          </p>
+          <p>
+            Live lookup sends the address to Base Blockscout, up to 20 pages.
+          </p>
+          <button id="sample">Download example CSV ↓</button>
+        </aside>
+        <section>
+          <header>
+            <h2>Transfer statement</h2>
+            <button id="save">Export CSV ↓</button>
+          </header>
+          <p id="source"></p>
+          <div id="totals"></div>
           <div class="row">
-            <button id="sample" class="soft">Example CSV</button
-            ><button id="save">Export CSV</button>
+            <label>From (UTC)<input id="start" type="date" /></label
+            ><label>Through (UTC)<input type="date" id="end" /></label
+            ><label
+              >Direction<select id="kind">
+                <option>All</option>
+                <option>Received</option>
+                <option>Sent</option>
+                <option>Self</option>
+              </select></label
+            ><label
+              >Counterparty or transaction<input
+                id="search"
+                type="search"
+                placeholder="Address or hash"
+            /></label>
           </div>
-        </div>
-        <div class="row" id="totals"></div>
-        <div class="row">
-          <label>From (UTC)<input id="start" type="date" /></label
-          ><label>Through (UTC)<input type="date" id="end" /></label
-          ><label
-            >Direction<select id="kind">
-              <option>All</option>
-              <option>Received</option>
-              <option>Sent</option>
-              <option>Self</option>
-            </select></label
-          ><label
-            >Counterparty or transaction<input
-              id="search"
-              type="search"
-              placeholder="Address or hash"
-          /></label>
-        </div>
-        <small class="scroll-hint"
-          >Scroll across for amounts and transaction hashes.</small
-        >
-        <div
-          class="scroll"
-          tabindex="0"
-          role="region"
-          aria-label="Transfer ledger"
-        >
-          <table>
-            <thead>
-              <tr>
-                <th>UTC</th>
-                <th>Direction</th>
-                <th>Counterparty</th>
-                <th>Amount · USDC</th>
-                <th>Transaction</th>
-              </tr>
-            </thead>
-            <tbody id="rows"></tbody>
-          </table>
-        </div>
-        <small id="info"></small>
-      </section>
-
-      <p id="notice" role="status"></p>
+          <small class="scroll-hint"
+            >Scroll across for amounts and transaction hashes.</small
+          >
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Transfer ledger"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>UTC</th>
+                  <th>Direction</th>
+                  <th>Counterparty</th>
+                  <th>Amount · USDC</th>
+                  <th>Transaction</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <small id="info"></small>
+        </section>
+      </div>
+      <p role="status" id="notice"></p>
       <footer>
         Live lookups share the entered address with Base Blockscout.
         <a

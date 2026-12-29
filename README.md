@@ -14,7 +14,7 @@ The starting ledger reads [example.csv](example.csv) for `0xaaaaaaaaaaaaaaaaaaaa
 
 Filter by transaction hash, counterparty, UTC date or direction. Totals and the export follow the filter. Self transfers contribute zero to net. Exported amounts are unsigned, so use the direction column when summing. The table shows up to 500 rows. The CSV contains all matches.
 
-![Sample transfer ledger with the two transaction hashes](preview.png)
+![BaseBooks wallet controls and native USDC statement](preview.png)
 
 ## Import boundaries
 
